@@ -853,20 +853,20 @@
      formulario («…/formResponse») y el entry.XXXX de cada pregunta.
      Mientras esté vacío, el paciente envía su informe por WhatsApp y PDF. */
   var FORMS_CONFIG = {
-    endpoint: "", /* ej. "https://docs.google.com/forms/d/e/1FAIpQLS…/formResponse" */
+    endpoint: "https://docs.google.com/forms/d/e/1FAIpQLSd0OTKsFkoC8dTSZFJFXoPGd4xBU6fw0Ih9qFaO3jZsgXkD_Q/formResponse", /* ej. "https://docs.google.com/forms/d/e/1FAIpQLS…/formResponse" */
     entries: {
-      nombre:"", folio:"", tipo:"", inicio:"", fin:"",
-      apego:"", dias:"", comidaDificil:"", hambre:"", queAyudo:"", antojos:"",
-      detonantes:"", detonanteDetalle:"",
-      gusto:"", gustaron:"", noGustaron:"", ingredientes:"", relacionComida:"",
-      digestion:"", sintomas:"", energia:"", sueno:"", actividad:"",
-      agua:"", peso:"", comoCuerpo:"", cambios:"", cambiosDetalle:"",
-      motivacion:"", confianza:"", satisfaccion:"", estres:"", animo:"",
-      apoyo:"", apoyoDetalle:"", obstaculo:"", logro:"",
-      habitos:"", familia:"", familiaEstrategia:"", amigos:"", amigosEstrategia:"",
-      comidaRapidaFrecuencia:"", comidaRapidaQue:"", comidaRapidaEstrategia:"", ayudaSocial:"",
-      meta:"", compromiso:"", planB:"", ajustes:"", preguntaJonathan:"",
-      trabajarPsico:"", autorizacion:"", extra:""
+      nombre:"entry.249911020", folio:"entry.1060421584", tipo:"entry.380939605", inicio:"entry.608349206", fin:"entry.1074664856",
+      apego:"entry.1062984365", dias:"entry.2108803664", comidaDificil:"entry.1583365517", hambre:"entry.460959517", queAyudo:"entry.1588624153", antojos:"entry.392326129",
+      detonantes:"entry.1772067159", detonanteDetalle:"entry.424693051",
+      gusto:"entry.902370602", gustaron:"entry.1448109765", noGustaron:"entry.1059683825", ingredientes:"entry.2079069178", relacionComida:"entry.1113381827",
+      digestion:"entry.1857634481", sintomas:"entry.1808535784", energia:"entry.1366166283", sueno:"entry.1261255638", actividad:"entry.813433892",
+      agua:"entry.1658013027", peso:"entry.273486932", comoCuerpo:"entry.1543383058", cambios:"entry.740569321", cambiosDetalle:"entry.2009479713",
+      motivacion:"entry.1456181867", confianza:"entry.1961920343", satisfaccion:"entry.2028909091", estres:"entry.963977290", animo:"entry.1511344958",
+      apoyo:"entry.1482585472", apoyoDetalle:"entry.1042208880", obstaculo:"entry.1909211141", logro:"entry.947050087",
+      habitos:"entry.985369564", familia:"entry.25295561", familiaEstrategia:"entry.1181970890", amigos:"entry.62857127", amigosEstrategia:"entry.1703978143",
+      comidaRapidaFrecuencia:"entry.894417364", comidaRapidaQue:"entry.165927264", comidaRapidaEstrategia:"entry.1255347154", ayudaSocial:"entry.1857843421",
+      meta:"entry.352231229", compromiso:"entry.978508503", planB:"entry.937465933", ajustes:"entry.691262732", preguntaJonathan:"entry.2067839580",
+      trabajarPsico:"entry.424812408", autorizacion:"entry.451174253", extra:"entry.335072956"
     }
   };
   function guardarEnBase(d){
@@ -874,8 +874,18 @@
     var body = new URLSearchParams();
     Object.keys(FORMS_CONFIG.entries).forEach(function(k){
       var entry = FORMS_CONFIG.entries[k];
-      if(entry && d[k] !== null && d[k] !== undefined && d[k] !== "")
-        body.append(entry, String(d[k]));
+      if(!entry || d[k] === null || d[k] === undefined || d[k] === "") return;
+      var v = String(d[k]);
+      if(k === "tipo") v = v.charAt(0).toUpperCase() + v.slice(1);
+      if(k === "digestion"){
+        v.split(", ").forEach(function(op){
+          if(op === "Reflujo") op = "Reflujo o acidez";
+          if(op === "Gases") op = "Otro";
+          body.append(entry, op);
+        });
+        return;
+      }
+      body.append(entry, v);
     });
     fetch(FORMS_CONFIG.endpoint, {method:"POST", mode:"no-cors", body:body})
       .then(function(){ toast("Tus respuestas quedaron registradas en NutriSong ✓"); })
