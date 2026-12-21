@@ -960,6 +960,18 @@
     <p class="fine">Si te surge una duda o un malestar antes de tu consulta, escríbele al WhatsApp del consultorio: <strong>56 7007 7642</strong>.</p>
   </div>
 </div>
+
+<!-- ============ LINK VENCIDO ============ -->
+<div id="expiredView" style="display:none">
+  <div class="confirm">
+    <div class="check" aria-hidden="true">
+      <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+    </div>
+    <h2>Este link ya venció</h2>
+    <p>El cuestionario de seguimiento se responde dentro de los <strong>3 días</strong> siguientes a que el Lic. Jonathan te lo envía, y este link venció el <strong id="expiredDate"></strong>.</p>
+    <p>No te preocupes: <strong>el próximo viernes te llegará un link nuevo</strong> para tu siguiente seguimiento. Si crees que es un error, escríbele al WhatsApp del consultorio: <strong>56 7007 7642</strong>.</p>
+  </div>
+</div>
 </main>
 
 <footer class="wrap">
@@ -1275,7 +1287,34 @@
       $("linkedBanner").hidden = false;
     }
   }
-  aplicarEnlacePersonal();
+  /* ---------- Caducidad del link personal (vence=AAAA-MM-DD) ----------
+     La plataforma incluye en el link la fecha de vencimiento (3 días
+     contando el del envío: viernes -> domingo). Pasada esa fecha se
+     muestra el aviso de link venció y el cuestionario NO se puede
+     responder. Sin parámetro vence (links anteriores a esta regla),
+     la página funciona como siempre. */
+  function fechaVencimientoDelLink(){
+    var params;
+    try{ params = new URLSearchParams(window.location.search); }
+    catch(e){ return ""; }
+    var vence = limpiarParam(params.get("vence"), 10);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(vence)) return "";
+    return isoDe(new Date()) > vence ? vence : "";
+  }
+
+  var vencioEl = fechaVencimientoDelLink();
+  if(vencioEl){
+    var p = vencioEl.split("-");
+    var fechaBonita = new Date(parseInt(p[0],10), parseInt(p[1],10)-1, parseInt(p[2],10))
+      .toLocaleDateString("es-MX", { weekday:"long", day:"numeric", month:"long" });
+    $("expiredDate").textContent = fechaBonita;
+    $("formView").style.display = "none";
+    var pb = document.querySelector(".progress-bar");
+    if(pb) pb.style.display = "none";
+    $("expiredView").style.display = "block";
+  } else {
+    aplicarEnlacePersonal();
+  }
   progreso();
 
   /* ---------- Recoger respuestas ---------- */
